@@ -53,7 +53,24 @@ def initialize():
             "CREATE INDEX IF NOT EXISTS order_user ON orders(user_id,created)",
             "CREATE INDEX IF NOT EXISTS dish_restaurant ON dishes(restaurant_id)",
         ]: sql(c,ddl)
-        for file,table in [("restaurants","restaurants"),("dishes","dishes")]:
-            for v in json.loads((ROOT/"dataset"/(file+".json")).read_text()):
-                if table=="restaurants": sql(c,"INSERT INTO restaurants VALUES (?,?) ON CONFLICT(id) DO NOTHING",(v["id"],encode(v)))
-                else: sql(c,"INSERT INTO dishes VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",(v["id"],v["restaurant_id"],encode(v)))
+        counts = {}
+        for table, columns in (("restaurants", "id,data"), ("dishes", "id,restaurant_id,data")):
+            # Both SQL identifiers are fixed above. Bind all data values.
+            records = json.loads((ROOT / "dataset" / (table + ".json")).read_text(encoding="utf-8"))
+            existing = {row["id"] for row in many(c, f"SELECT id FROM {table}")}
+            missing = [row for row in records if row["id"] not in existing]
+            counts[table] = len(missing)
+            # 250 x 3 parameters fits older SQLite builds as well as PostgreSQL.
+            placeholder = "(?,?)" if table == "restaurants" else "(?,?,?)"
+            for offset in range(0, len(missing), 250):
+                batch = missing[offset:offset + 250]
+                values = []
+                for row in batch:
+                    values.append(row["id"])
+                    if table == "dishes":
+                        values.append(row["restaurant_id"])
+                    values.append(encode(row))
+                groups = ",".join([placeholder] * len(batch))
+                sql(c, f"INSERT INTO {table} ({columns}) VALUES {groups} ON CONFLICT(id) DO NOTHING", tuple(values))
+    print(f"Catalog check complete. Missing IDs at startup: {counts}", flush=True)
+    return counts
