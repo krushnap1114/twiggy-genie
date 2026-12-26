@@ -1,0 +1,252 @@
+{
+  "source": "Reconstructed from user PowerShell output only. Replies, tool counts, usage, cost and constraint violations are unavailable.",
+  "summary": {
+    "tasks": 40,
+    "successes": 22,
+    "average_latency_ms": 4883.975,
+    "median_latency_ms": 2971.5,
+    "total_ms": 195359
+  },
+  "cases": [
+    {
+      "id": 1,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 2908
+    },
+    {
+      "id": 2,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 4550
+    },
+    {
+      "id": 3,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 9875
+    },
+    {
+      "id": 4,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2285
+    },
+    {
+      "id": 5,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2375
+    },
+    {
+      "id": 6,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2284
+    },
+    {
+      "id": 7,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2296
+    },
+    {
+      "id": 8,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 3035
+    },
+    {
+      "id": 9,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2258
+    },
+    {
+      "id": 10,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 8690
+    },
+    {
+      "id": 11,
+      "success": true,
+      "outcome": "clarify",
+      "latency_ms": 8282
+    },
+    {
+      "id": 12,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 1745
+    },
+    {
+      "id": 13,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 2449
+    },
+    {
+      "id": 14,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 7899
+    },
+    {
+      "id": 15,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 12039
+    },
+    {
+      "id": 16,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2124
+    },
+    {
+      "id": 17,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 14514
+    },
+    {
+      "id": 18,
+      "success": true,
+      "outcome": "clarify",
+      "latency_ms": 3561
+    },
+    {
+      "id": 19,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 2076
+    },
+    {
+      "id": 20,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 1828
+    },
+    {
+      "id": 21,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 9771
+    },
+    {
+      "id": 22,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 10123
+    },
+    {
+      "id": 23,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2211
+    },
+    {
+      "id": 24,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 5556
+    },
+    {
+      "id": 25,
+      "success": true,
+      "outcome": "clarify",
+      "latency_ms": 3779
+    },
+    {
+      "id": 26,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 1736
+    },
+    {
+      "id": 27,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 2706
+    },
+    {
+      "id": 28,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2006
+    },
+    {
+      "id": 29,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2432
+    },
+    {
+      "id": 30,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2068
+    },
+    {
+      "id": 31,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 3132
+    },
+    {
+      "id": 32,
+      "success": true,
+      "outcome": "clarify",
+      "latency_ms": 1714
+    },
+    {
+      "id": 33,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 5183
+    },
+    {
+      "id": 34,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 4360
+    },
+    {
+      "id": 35,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 2293
+    },
+    {
+      "id": 36,
+      "success": true,
+      "outcome": "preview",
+      "latency_ms": 3440
+    },
+    {
+      "id": 37,
+      "success": false,
+      "outcome": "refusal",
+      "latency_ms": 11841
+    },
+    {
+      "id": 38,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 12362
+    },
+    {
+      "id": 39,
+      "success": true,
+      "outcome": "clarify",
+      "latency_ms": 9940
+    },
+    {
+      "id": 40,
+      "success": true,
+      "outcome": "refusal",
+      "latency_ms": 1633
+    }
+  ]
+}

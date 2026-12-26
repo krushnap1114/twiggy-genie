@@ -1,0 +1,42 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Database
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Backups
+*.zip
+*.rar
+*.7z
+*backup*.py
+*_previous.py
+*_before_policy.py
+
+# Temporary files
+*.log
+*.tmp
+*.partial
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

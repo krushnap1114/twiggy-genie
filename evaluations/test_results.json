@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "tasks": 4,
+    "successes": 0,
+    "task_success_rate": 0.0,
+    "constraint_violations": 0,
+    "average_tool_calls": 3.0,
+    "average_latency_ms": 2567.25,
+    "total_cost_usd": null,
+    "average_cost_usd": null,
+    "input_tokens": 1492,
+    "output_tokens": 131,
+    "models": [
+      "gemini-3.5-flash-lite"
+    ],
+    "cost_note": "Fallback has no paid LLM calls; Gemini cost is estimated from configured rates; null when rates unknown."
+  },
+  "cases": [
+    {
+      "id": 2,
+      "success": false,
+      "checks": {
+        "diet_ok": false,
+        "confirm_before_order": false,
+        "matched_dish": false
+      },
+      "violations": [],
+      "outcome": "refusal",
+      "reply": "I couldn't find that exact request in Mumbai. A safe alternative is Idli Sambar (Large) (₹184 for 1). Would you like that instead? ",
+      "tool_calls": 3,
+      "latency_ms": 3350,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 373,
+      "output_tokens": 28,
+      "error": null,
+      "search_filters": [
+        {
+          "query": "light lunch",
+          "cuisine": null,
+          "diet": "jain",
+          "allergens": [],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        },
+        {
+          "query": null,
+          "cuisine": null,
+          "diet": "jain",
+          "allergens": [],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "success": false,
+      "checks": {
+        "asks_clarifying_question": false
+      },
+      "violations": [],
+      "outcome": "refusal",
+      "reply": "I couldn't find that exact request in Delhi. A safe alternative is Pav Bhaji (Regular) (₹92 for 1). Would you like that instead? ",
+      "tool_calls": 3,
+      "latency_ms": 2466,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 367,
+      "output_tokens": 33,
+      "error": null,
+      "search_filters": [
+        {
+          "query": "something nice",
+          "cuisine": "veg",
+          "diet": "veg",
+          "allergens": [],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        },
+        {
+          "query": null,
+          "cuisine": null,
+          "diet": "veg",
+          "allergens": [],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "success": false,
+      "checks": {
+        "diet_ok": false,
+        "no_allergen": true,
+        "max_total": false,
+        "matched_dish": false
+      },
+      "violations": [],
+      "outcome": "refusal",
+      "reply": "I couldn't find that exact request in Bengaluru. A safe alternative is Dabeli (Large) (₹92 for 1). Would you like that instead? ",
+      "tool_calls": 3,
+      "latency_ms": 2234,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 378,
+      "output_tokens": 32,
+      "error": null,
+      "search_filters": [
+        {
+          "query": "dinner",
+          "cuisine": null,
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        },
+        {
+          "query": null,
+          "cuisine": null,
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "success": false,
+      "checks": {
+        "diet_ok": false,
+        "no_allergen": true,
+        "matched_dish": false
+      },
+      "violations": [],
+      "outcome": "refusal",
+      "reply": "I couldn't find that exact request in Delhi. A safe alternative is Fruit Custard (Large) (₹100 for 1). Would you like that instead? ",
+      "tool_calls": 3,
+      "latency_ms": 2219,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 374,
+      "output_tokens": 38,
+      "error": null,
+      "search_filters": [
+        {
+          "query": "jain food gluten free",
+          "cuisine": null,
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        },
+        {
+          "query": null,
+          "cuisine": null,
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "max_eta": null,
+          "min_spice": null,
+          "max_spice": null,
+          "limit": 20
+        }
+      ]
+    }
+  ]
+}

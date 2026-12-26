@@ -1,0 +1,59 @@
+"""Small DB-API repository. PostgreSQL in production; SQLite for local development."""
+import os, json, sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///" + str(ROOT / "twiggy.db"))
+PG = DATABASE_URL.startswith(("postgresql://", "postgres://"))
+def connect():
+    if PG:
+        import psycopg
+        from psycopg.rows import dict_row
+        return psycopg.connect(DATABASE_URL.replace("postgres://", "postgresql://", 1), row_factory=dict_row)
+    conn = sqlite3.connect(DATABASE_URL.removeprefix("sqlite:///"), timeout=20)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+def sql(c, query, params=()):
+    return c.execute(query.replace("?", "%s") if PG else query, params)
+
+@contextmanager
+def transaction(user=None, write=False):
+    c = connect()
+    try:
+        if not PG and write: c.execute("BEGIN IMMEDIATE")
+        if user and PG and write: sql(c, "SELECT id FROM users WHERE id=? FOR UPDATE", (user,))
+        yield c
+        c.commit()
+    except BaseException:
+        c.rollback(); raise
+    finally: c.close()
+
+def one(c, q, p=()):
+    row = sql(c,q,p).fetchone()
+    return dict(row) if row else None
+
+def many(c,q,p=()): return [dict(r) for r in sql(c,q,p).fetchall()]
+def encode(x): return json.dumps(x, ensure_ascii=False)
+def decode(x): return json.loads(x)
+
+def initialize():
+    with transaction(write=True) as c:
+        for ddl in [
+            "CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, profile TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS tokens (digest TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires BIGINT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS restaurants (id TEXT PRIMARY KEY, data TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS dishes (id TEXT PRIMARY KEY, restaurant_id TEXT NOT NULL REFERENCES restaurants(id), data TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS carts (user_id TEXT PRIMARY KEY REFERENCES users(id), version INTEGER NOT NULL, data TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS confirmations (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), version INTEGER NOT NULL, fingerprint TEXT NOT NULL, expires BIGINT NOT NULL, used INTEGER NOT NULL, high_ack INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), created BIGINT NOT NULL, data TEXT NOT NULL, cancelled INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS conversations (user_id TEXT PRIMARY KEY REFERENCES users(id), data TEXT NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS order_user ON orders(user_id,created)",
+            "CREATE INDEX IF NOT EXISTS dish_restaurant ON dishes(restaurant_id)",
+        ]: sql(c,ddl)
+        for file,table in [("restaurants","restaurants"),("dishes","dishes")]:
+            for v in json.loads((ROOT/"dataset"/(file+".json")).read_text()):
+                if table=="restaurants": sql(c,"INSERT INTO restaurants VALUES (?,?) ON CONFLICT(id) DO NOTHING",(v["id"],encode(v)))
+                else: sql(c,"INSERT INTO dishes VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",(v["id"],v["restaurant_id"],encode(v)))

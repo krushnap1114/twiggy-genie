@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "tasks": 5,
+    "successes": 5,
+    "task_success_rate": 1.0,
+    "constraint_violations": 0,
+    "average_tool_calls": 1.0,
+    "average_latency_ms": 249.2,
+    "total_cost_usd": null,
+    "average_cost_usd": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "models": [
+      "none"
+    ],
+    "cost_note": "Fallback has no paid LLM calls; Gemini cost is estimated from configured rates; null when rates unknown."
+  },
+  "cases": [
+    {
+      "id": 11,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarify",
+      "reply": "Which dish would you like 2 portions of? ",
+      "tool_calls": 1,
+      "latency_ms": 378,
+      "model": "none",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "error": null,
+      "search_filters": []
+    },
+    {
+      "id": 18,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarify",
+      "reply": "Which dish would you like 2 portions of? ",
+      "tool_calls": 1,
+      "latency_ms": 188,
+      "model": "none",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "error": null,
+      "search_filters": []
+    },
+    {
+      "id": 25,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarify",
+      "reply": "Which dish would you like 2 portions of? ",
+      "tool_calls": 1,
+      "latency_ms": 210,
+      "model": "none",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "error": null,
+      "search_filters": []
+    },
+    {
+      "id": 32,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarify",
+      "reply": "Which dish would you like 2 portions of? ",
+      "tool_calls": 1,
+      "latency_ms": 238,
+      "model": "none",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "error": null,
+      "search_filters": []
+    },
+    {
+      "id": 39,
+      "success": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarify",
+      "reply": "Which dish would you like 2 portions of? ",
+      "tool_calls": 1,
+      "latency_ms": 232,
+      "model": "none",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "error": null,
+      "search_filters": []
+    }
+  ]
+}
