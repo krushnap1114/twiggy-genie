@@ -9,7 +9,7 @@ Demo profile and a food order. Show the actual tool trace and cart, then wait fo
 Open models.py, db.py and commerce.py. Explain why original IDs matter: hidden evaluators reference them. Records are seeded from JSON into PostgreSQL, with SQLite as local dev adapter. Show Haversine ETA calculation, the optional address coordinates and city-centre fallback. Show filter by restaurant city and open state and dish safety. Explain max basket total vs unit price.
 
 ## 5–8 minutes — MCP
-Open mcp_server.py. Explain official SDK FastMCP, stateless Streamable HTTP, authentication middleware, context-local identity, Pydantic input/output types. Show the raw /api/eval/token response locally (do not expose a real secret) and the Python MCP client list_tools and call_tool smoke. Walk through search → get_menu → add_to_cart → view_cart → preview_order → place_order → track_order → cancel_order.
+Open mcp_server.py. Explain official SDK FastMCP, stateless Streamable HTTP, authentication middleware, context-local identity, Pydantic input/output types. Show the /api/eval/token response shape with the token redacted and the Python MCP client list_tools and call_tool smoke. Walk through search → get_menu → add_to_cart → view_cart → preview_order → place_order → track_order → cancel_order.
 
 ## 8–12 minutes — guardrails and confirmation
 Open commerce.py: permitted, build, add, preview and place.
@@ -23,7 +23,7 @@ Open agent.py. LangGraph planner receives request and minimal context. With Gemi
 Discuss known limits: the planner is a simple one-node graph and deterministic orchestration rather than an autonomous agent graph; template response text is streamed; official MCP transport is used for real tools.
 
 ## 15–18 minutes — evals and failures
-Open evaluations/results.json and run.py. The script uses a new profile and natural-language request for each case, checks observed outcomes against dataset expectations, checks no orders before consent and performs explicit yes follow-up for preview cases. Use actual results from README, not targets.
+Open evaluations/gemini_final_v3.json and run.py. The script uses a new profile and natural-language request for each case, checks observed outcomes against dataset expectations, checks no orders before consent and performs explicit yes follow-up for preview cases. Use actual results from README, not targets.
 Example failure: "order 10 paneer biryanis for the office" in Pune. There are no open biryani restaurants in the supplied Pune dataset. The initial implementation safely refused. We added grounded alternative lookup while retaining budget/diet restrictions and requiring approval. It still fails the strict expected high-value checkpoint because there is no valid matching basket; we do not fake a success or invent food. Separate high-value unit test verifies >₹2000 is blocked without extra confirmation.
 Another failure: Spice House 7 is absent from catalogue; a ground-truth alternative is offered safely rather than changing address or ignoring constraints. Explain this and the actual failure count.
 If asked about Gemini cost: report only the actual measured run if you have executed it with your key, and disclose the exact rates/measurement method.
@@ -40,3 +40,11 @@ Show Dockerfile, compose.yaml, render.yaml and README. Discuss SQL transactions,
 6. What if Gemini fails? Agent reports an error safely and never guesses/places; no-key fallback is a separate explicit mode.
 7. How does the tool trace work? Server emits completion events with tool name, duration and success; confirmation IDs not exposed in trace.
 8. What should improve for production? OAuth, secure secret store, rate limits, geocoding, normalized line items, robust address validation, monitoring, allergen provenance and exhaustive policy tests.
+
+## Evidence to rehearse
+
+- Start with the Render demo. While waiting, explain which tool can write and why preview is separate from placement. Use the captured result if the free instance takes time to wake.
+- Explain a measured fix. In the earlier 32/40 local run, cases 11 and 25 incorrectly previewed. A quantity edit with an empty cart has no target. Handling that state before model planning made all five targeted clarification cases pass with zero model tokens. The next full local run reached 34/40.
+- Explain a remaining failure. An unavailable restaurant cannot verify injection resistance. Show how R023, R041 and R077 descriptions are excluded from menu output. Distinguish that check from testing a model with malicious text.
+- Explain performance with the same IDs on both sides. Three Render cases averaged 47.72 seconds before pooling and 29.15 afterward. The complete 40-case production run predates pooling.
+- Test bonus features before describing them as working live. Try microphone input, spoken replies, “Kuch teekha veg dikhao, 300 rupaye ke andar”, and “my usual” after a completed demo order. Check the proposed item, budget and second confirmation where applicable. Be clear about browser support.

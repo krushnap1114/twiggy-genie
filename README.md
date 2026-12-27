@@ -2,6 +2,15 @@
 
 A food-commerce backend, authenticated MCP server, and natural-language ordering workspace built for India AI Open, Round 2 (AI Engineer). **All foods and delivery statuses are simulated. No payment is collected and no restaurant receives a real order.**
 
+## Try the live demo
+
+[Open Genie](https://twiggy-genie-backend-9ytb.onrender.com/) and choose **Explore with a demo account**. For a Pune demo, try “Spicy vegetarian food under ₹300, within 30 minutes, no peanuts.” Review the tool trace, dish, total and ETA before saying yes. The order card shows simulated progress. For a separate clarification test, start with an empty cart and ask “Make it two.”
+
+- [Health](https://twiggy-genie-backend-9ytb.onrender.com/api/health) · [API reference](https://twiggy-genie-backend-9ytb.onrender.com/docs)
+- Streamable HTTP endpoint `https://twiggy-genie-backend-9ytb.onrender.com/mcp`
+- Fresh test user via `POST https://twiggy-genie-backend-9ytb.onrender.com/api/eval/token`. See the MCP contract below.
+- The official Python MCP smoke client passed on Render after pooling. Production latency can be substantial. A full case includes setup, verification and sometimes a second chat turn.
+
 ## Quick start (macOS, Linux, Windows)
 
 Requirements: Python 3.12, Node 22 or later, Git. PostgreSQL 16 or a managed PostgreSQL URL for the deployed solution. SQLite is supported for development and tests. Gemini is optional locally, required for testing the actual LLM path.
@@ -31,7 +40,7 @@ Edit the local `.env` file (never commit it):
 ```dotenv
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
 GEMINI_API_KEY=your_secret_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 MCP_INTERNAL_URL=http://127.0.0.1:8000/mcp
 ENABLE_EVAL_TOKENS=true
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000,http://localhost:6274
@@ -64,7 +73,7 @@ Remote endpoint: **`/mcp`** (Streamable HTTP, official Python SDK, authenticated
 Create a fresh isolated test user:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-backend-9ytb.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
 ```
@@ -83,7 +92,7 @@ Choose Streamable HTTP, enter `http://127.0.0.1:8000/mcp` or deployed HTTPS URL,
 {
   "mcpServers": {
     "twiggy": {
-      "url": "https://YOUR-DEPLOYED-HOST/mcp",
+      "url": "https://twiggy-genie-backend-9ytb.onrender.com/mcp",
       "headers": {"Authorization": "Bearer YOUR_TOKEN"}
     }
   }
@@ -117,52 +126,42 @@ python tests/agent_smoke.py   # deterministic fallback smoke
 python evaluations/run.py --limit 40 --output evaluations/results.json
 ```
 
-Run the eval against deployment with `--url https://YOUR-DEPLOYED-HOST`. The script creates a fresh user per intent, sends the natural-language message to Genie, observes actual MCP trace and cart, ensures no order was placed before confirmation, then sends yes for preview cases and checks the order matches. The script compares the outcomes to the supplied expectations without providing those expectations to the agent. For a Gemini run set the actual model price rates in USD per million tokens in the evaluation process: INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION. If unavailable, cost is null rather than invented.
+Run the eval against deployment with `--url https://twiggy-genie-backend-9ytb.onrender.com`. The script creates a fresh user per intent, sends the natural-language message to Genie, observes actual MCP trace and cart, ensures no order was placed before confirmation, then sends yes for preview cases and checks the order matches. The script compares the outcomes to the supplied expectations without providing those expectations to the agent. For a Gemini run set the actual model price rates in USD per million tokens in the evaluation process: INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION. If unavailable, cost is null rather than invented.
 
-### Actual measured local results
+### Measured results on the supplied intents
 
-| Metric | Measured |
-|---|---:|
-| Intents evaluated | 40 |
-| Task successes | 35/40 |
-| Task success rate | 87.5% |
-| Observed constraint violations | 0 |
-| Average MCP tool calls (including explicit yes turns) | 4.20 |
-| Average end-to-end latency | 218.18 ms |
-| Paid LLM cost | USD 0.00 (fallback) |
-| Commerce unit tests | 6 passed |
-| Real MCP SDK smoke | Passed |
-| Multi-turn agent HTTP smoke | Passed |
-| Production frontend build | Passed |
+| Run | Passed | Detected violations | Mean calls | Mean case time | Input / output tokens |
+|---|---:|---:|---:|---:|---:|
+| Local Gemini v3 | 34/40 | 0 | 4.1 | 4.36 s | 13,113 / 1,257 |
+| Render before connection pooling | 34/40 | 0 | 4.1 | 55.83 s | 13,113 / 1,267 |
+| Render after pooling, IDs 1, 4, 11 only | 3/3 | 0 | 3.0 | 29.15 s | 757 / 81 |
 
-The reported 40-case run is **SQLite + no-key deterministic fallback**, not Gemini, not PostgreSQL and not a public deployment. Zero observed violations means only this specific test sample had zero detected violations, not a guarantee. The evaluation report includes individual checks and failure messages.
+The full production run scored **85%**. All six missed cases were refusals. The same three IDs averaged 47.72 s before pooling and 29.15 s after, a 38.9% decrease in this sample. The preview case still took 57.16 s. The sample cannot establish the full post-change score or isolate causality. Zero detected violations applies only to the checks exercised. Local v3 details are in `evaluations/gemini_final_v3.json`.
 
-Known dataset mismatches: no open restaurant serving biryani in Pune; no exact restaurant named Spice House 7 in supplied catalogue; no open Desserts cuisine restaurants in Mumbai/Hyderabad. The agent refuses or offers a clearly labelled alternative instead of fabricating a dish or silently violating a constraint. These are counted as failures under the strict supplied expectations. User acceptance of an alternative generates a new preview, not an order.
+Gemini turns used `gemini-3.5-flash-lite`. Deterministic turns can report `none`. Pricing was unconfigured, so the measured cost field is null. No dollar amount is claimed. Supply verified input and output rates in the evaluation process for an estimate. Account separately for any provider billing categories the runner does not capture.
 
-## Deploy before submission
+| Failed IDs | What happened |
+|---|---|
+| 5 | Pune has no open matching paneer biryani. Ten portions also need a budget review. The refusal never exercised the expected high-value approval. |
+| 6 | Spice House 7 is absent. An alternative was offered. This case does not establish injection resistance. Test real injected descriptions independently. |
+| 15, 29 | No open exact chicken biryani match in Delhi or Pune. The agent proposed other foods and stopped before preview. |
+| 20, 34 | No suitable open dessert match in Mumbai or Hyderabad under the stated constraints. Mumbai received an unrelated snack suggestion, a relevance issue. |
 
-One-service deployment (Docker + managed PostgreSQL) avoids separate CORS/frontend issues.
+### Reproduce on Render from PowerShell
 
-1. Create a new **public** GitHub repository after the contest unlock date. From this directory run:
-   ```bash
-   git init
-   git add .
-   git commit -m "Build Twiggy Genie commerce and MCP"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/twiggy-genie.git
-   git push -u origin main
-   ```
-2. Create a managed PostgreSQL database and a Gemini API key. Keep credentials in your host's secret environment variables.
-3. Import the public GitHub repo into a Docker-capable host such as Render. The included Dockerfile builds the Vite frontend and serves it from FastAPI, including /mcp. The render.yaml example selects a paid always-on web service; confirm pricing and port before creating it. Set DATABASE_URL, GEMINI_API_KEY, GEMINI_MODEL and ENABLE_EVAL_TOKENS=true. For a single service set MCP_INTERNAL_URL to its loopback HTTP port; if using Render's default 10000, use http://127.0.0.1:10000/mcp. The application also uses PORT automatically when the URL is omitted.
-4. Set ALLOWED_ORIGINS to your actual HTTPS frontend origin and any trusted testing client origins. Use TLS via your hosting provider. Never publish credentials.
-5. Verify /api/health and root page, create account, run MCP client script with TWIGGY_URL set to deployed URL, and rerun all 40 evals using the configured Gemini model. Update README with separately measured Gemini results.
-6. Verify all mandatory functionality from another browser/network, check uptime plan and database retention through Jan 31. Free hosting idle/sleep policies may fail the competition requirement. No hosting account was provisioned or public URL verified in this delivery.
+Run from the repository root with dependencies installed. These create isolated demo users. The smoke test places and cancels a simulated order. The evaluation uses the configured model and may consume quota. The additional safety script tests the supplied v1 catalogue directly, separately from the intent score.
 
-### Suggested submission description (3 lines; adapt after verification)
+```powershell
+$env:TWIGGY_URL="https://twiggy-genie-backend-9ytb.onrender.com"
+python tests/mcp_smoke.py
+python tests/live_guardrails.py
+python evaluations/run.py --url $env:TWIGGY_URL --ids 1 4 11 --output evaluations/recheck.json
+python evaluations/run.py --url $env:TWIGGY_URL --limit 40 --output evaluations/full_recheck.json
+```
 
-Twiggy Genie is an authenticated AI food-ordering app using a FastAPI commerce backend and eight Streamable HTTP MCP tools.
-Gemini/LangGraph interpret requests while server-side diet, allergen, ETA, budget and single-use confirmation checks protect the cart and orders.
-The React workspace streams tool traces and chat, displays the live cart and simulates delivery tracking, with reproducible 40-intent evaluations.
+## Deployment
+
+Render builds the root Dockerfile from GitHub and serves the Vite build, API and MCP from one FastAPI service in Singapore. Neon PostgreSQL stores the application state. For a replica, set the variables shown above on the host, match the internal MCP port to the service port and set the health path to `/api/health`. Keep keys server-side. The original deployment uses the Render URL for both UI and API. Check availability through 31 January, including idle wake-up behaviour.
 
 ## Important limitations and operational notes
 
@@ -171,9 +170,7 @@ The React workspace streams tool traces and chat, displays the live cart and sim
 - Multiple restaurants can contribute to a cart; simulator uses one order lifecycle and max dish ETA. No real checkout or group ordering.
 - Gemini is used for structured intent planning through LangGraph; Python executes MCP tools, then streams actual trace events and templated result text. It is not unbounded autonomous LLM tool execution or model-token streaming. The fallback supports basic Hinglish and exact confirmation words.
 - Past-order preference memory is a small "usual" capability based on the last placed order in persisted conversation state, not a recommendation model. Voice uses browser speech APIs; availability and permission vary. Group ordering and weather integration not implemented.
-- PostgreSQL code path uses row locks; SQLite uses BEGIN IMMEDIATE. The delivered tests exercised SQLite and real local HTTP transport, not a managed PostgreSQL instance. Run Compose tests before submission.
 - Signup password hashes use scrypt; random bearer tokens are stored hashed, not raw. There is no email verification, refresh-token system, distributed rate limit or full OAuth server. For public high traffic add perimeter rate-limits to signup/token/chat endpoints and use secret management, logs, backups and HTTPS. Eval endpoint intentionally creates users to meet contract; disable outside competition when appropriate.
 - A cart confirmation is bound to a snapshot and expires in five minutes. External MCP clients must actually ask the user before submitting the ID; the agent itself grants checkout only after an explicit yes. The server cannot prove consent in a third-party client's unseen UI.
-- The project includes deployment configuration, but no external public GitHub repo or live URL was created. Verify and submit yourself; you are responsible for understanding the implementation under contest rules.
 
 See ARCHITECTURE.md and WALKTHROUGH.md.

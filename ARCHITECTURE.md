@@ -68,4 +68,10 @@ External assistants see the same contract as Genie. The server can enforce the n
 
 Docker multi-stage build: compile the frontend in Node, copy dist into Python backend image. FastAPI serves API, frontend and MCP at same public origin. Dedicated PostgreSQL database persists profiles/carts/orders across restarts. Local fallback uses SQLite. Server status computed from persisted created_at, so process restart does not reset delivery simulation. Authenticated order-event SSE periodically checks the order status and sends only changes.
 
-No external deployment or cloud credentials have been verified. Run the actual deployment smoke and Gemini eval before submitting.
+## Production behaviour and trade-offs
+
+The Singapore Render service exposes the UI and API at the same origin. The agent connects to the local HTTP MCP endpoint inside the container with the caller’s bearer token. Public MCP clients use HTTPS. A successful health check alone only confirms the web process is responding. The smoke client exercises authentication and actual tool calls.
+
+At startup, the repository compares catalogue IDs and inserts missing records in batches of up to 250. Existing records are preserved. This repairs missing IDs but does not refresh existing rows when a dataset changes. PostgreSQL uses a process-local pool of one to four connections with a checkout check. The FastAPI lifespan opens and closes it. DB_POOL=0 restores per-transaction connections. SQLite retains its separate path. Writes acquire a user row lock and complete inside a transaction. The pool shares connections, while every query for private state must still use the authenticated owner.
+
+Each MCP HTTP request authenticates the caller. A single order can therefore involve many database round trips. Synchronous database work can also delay concurrent requests. The production timing sample in README covers whole evaluation cases, including client overhead. It cannot identify individual query costs. A useful next measurement is time spent acquiring connections, running SQL and awaiting model responses, with tokens and customer data excluded from logs.
