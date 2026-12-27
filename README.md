@@ -174,3 +174,54 @@ Render builds the root Dockerfile from GitHub and serves the Vite build, API and
 - A cart confirmation is bound to a snapshot and expires in five minutes. External MCP clients must actually ask the user before submitting the ID; the agent itself grants checkout only after an explicit yes. The server cannot prove consent in a third-party client's unseen UI.
 
 See ARCHITECTURE.md and WALKTHROUGH.md.
+
+## Feature Status
+
+| Feature | Status |
+|---|---|
+| Authentication and user profiles | Implemented |
+| Restaurant search and menus | Implemented |
+| Eight authenticated MCP tools | Production smoke tested |
+| Cart and order confirmation | Production tested |
+| Diet, allergen and budget guardrails | Production tested |
+| Streaming chat and tool traces | Implemented |
+| Live order tracking | Implemented |
+| Voice input and output | Browser dependent |
+| Hinglish support | Partial |
+| Preference memory | Implemented |
+| Group ordering | Not implemented |
+| Weather recommendations | Not implemented |
+
+## Test Login
+
+Open the live application and select **Explore with a demo account**.
+An isolated demo account is created automatically.
+No shared username or password is required.
+
+## AI Usage Log
+
+| Tool | Purpose |
+|---|---|
+| ChatGPT / Codex | Architecture planning, source code generation, implementation assistance, debugging, testing and documentation |
+| Google Gemini | Runtime natural-language intent extraction and structured ordering plans |
+| LangGraph | Structured agent planning workflow |
+
+Development involved AI-assisted code generation and iterative debugging.
+I ran local and production evaluations, configured deployment infrastructure
+and tested the application through the web interface and MCP client.
+
+## Additional Production Safety Tests
+
+All 15 additional guardrail checks passed in two consecutive production runs.
+These cover diet and allergen restrictions, closed restaurants, budget
+enforcement, injected description exclusion, user isolation, stale
+confirmations and high-value order approval.
+
+These checks are separate from the competition's hidden evaluation.
+
+## Future Improvements
+
+- Reduce database and agent response latency.
+- Improve multi-turn constraint preservation.
+- Expand multilingual and voice support.
+- Improve alternative recommendations for unavailable dishes.
