@@ -12,8 +12,13 @@ from backend.agent import stream
 
 @asynccontextmanager
 async def lifespan(app):
-    db.initialize()
-    async with mcp.session_manager.run(): yield
+    db.start_pool()
+    try:
+        db.initialize()
+        async with mcp.session_manager.run():
+            yield
+    finally:
+        db.stop_pool()
 
 mcp_app=mcp.streamable_http_app()
 app=FastAPI(title="Twiggy Commerce API",lifespan=lifespan)

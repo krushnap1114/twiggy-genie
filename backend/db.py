@@ -6,6 +6,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///" + str(ROOT / "twiggy.db"))
 PG = DATABASE_URL.startswith(("postgresql://", "postgres://"))
+
+_pool = None
+
+def start_pool():
+    global _pool
+    if not PG or _pool is not None or os.getenv("DB_POOL", "1") == "0":
+        return
+    from psycopg.rows import dict_row
+    from psycopg_pool import ConnectionPool
+    pool = ConnectionPool(
+        DATABASE_URL.replace("postgres://", "postgresql://", 1),
+        kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
+        min_size=1, max_size=4, timeout=15, open=False,
+        check=ConnectionPool.check_connection,
+    )
+    pool.open()
+    _pool = pool
+
+def stop_pool():
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None
+
 def connect():
     if PG:
         import psycopg
@@ -21,6 +45,13 @@ def sql(c, query, params=()):
 
 @contextmanager
 def transaction(user=None, write=False):
+    # Pool context commits on success, rolls back on errors and returns the lease.
+    if PG and _pool is not None:
+        with _pool.connection() as c:
+            if user and write:
+                sql(c, "SELECT id FROM users WHERE id=? FOR UPDATE", (user,))
+            yield c
+        return
     c = connect()
     try:
         if not PG and write: c.execute("BEGIN IMMEDIATE")
